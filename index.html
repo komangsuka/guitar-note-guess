@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a110d">
+<title>Cari Nada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#faf6f0,#1a110d);--ink:light-dark(#20150f,#f6ede3);--mute:light-dark(#6d5a4c,#b9a493);
+--panel:light-dark(#efe5d8,#271b15);--line:light-dark(#dccdbb,#3b2b22);
+--wood:#3b2418;--acc:#ff6a13;--ok:#16a35a;--bad:#e3343a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:12px 16px 28px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:800 30px/1.05 Archivo,sans-serif;margin:0;letter-spacing:-.01em}
+h1 span{color:var(--acc)}
+header p{margin:2px 0 0;color:var(--mute);font-size:14px}
+button{font:600 16px Inter,sans-serif;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.icon{width:46px;height:46px;border-radius:50%;background:var(--panel);display:grid;place-items:center;flex:none}
+.icon svg{width:24px;height:24px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:44px;border-radius:10px;background:transparent;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#stage{position:relative;align-self:center;width:min(72vw,300px);aspect-ratio:1;border-radius:50%;background:var(--panel);
+display:grid;place-items:center;text-align:center;border:6px solid var(--line);transition:border-color .3s;margin-top:4px}
+#stage.playing{border-color:var(--acc);animation:breathe 1s ease-in-out infinite alternate}
+#stage.ok{border-color:var(--ok)}#stage.bad{border-color:var(--bad)}
+#fb{display:grid;justify-items:center;gap:4px;padding:16px}
+#sym{width:96px;height:96px}
+#sym svg{width:100%;height:100%}
+#big{font:800 34px/1 Archivo,sans-serif}
+#small{font-size:15px;color:var(--mute);max-width:200px}
+.rip{position:absolute;inset:-6px;border-radius:50%;border:6px solid var(--bad);pointer-events:none;animation:rip .7s ease-out forwards}
+.rip.g{border-color:var(--ok)}.rip.d{border-color:var(--acc)}
+.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.3)}
+.shake{animation:shake .45s ease-out}
+.flash{animation:flash .6s ease-out}
+.flashg{animation:flashg .8s ease-out}
+@keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{translate:0}20%{translate:-14px}40%{translate:12px}60%{translate:-8px}80%{translate:4px}}
+@keyframes flash{0%{background:var(--bad);color:#fff}100%{background:var(--panel)}}
+@keyframes flashg{0%{background:var(--ok);color:#fff}100%{background:var(--panel)}}
+@keyframes rip{from{transform:scale(1);opacity:.8}to{transform:scale(1.35);opacity:0}}
+@keyframes breathe{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 40%,transparent)}to{box-shadow:0 0 0 14px color-mix(in srgb,var(--acc) 0%,transparent)}}
+#tries{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:30px;align-items:center}
+#tries i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter;font-style:normal;color:#fff;background:var(--bad);animation:pop .35s cubic-bezier(.2,.9,.3,1.3)}
+#tries i.g{background:var(--ok)}
+#tries i.u,#tries i.n{background:var(--acc)}
+#tries span{color:var(--mute);font-size:14px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row button{min-height:52px;border-radius:12px;background:var(--panel);padding:6px;font-size:15px;line-height:1.2}
+.row button.main{background:var(--acc);color:#1a0d05}
+#board{background:var(--panel);border-radius:16px;padding:10px 10px 6px}
+#board svg{display:block;width:100%;height:auto}
+#ans{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);padding:0 4px 4px;flex-wrap:wrap}
+#ans b{color:var(--ink);font:800 18px Archivo,sans-serif}
+.dot{transform-box:fill-box;transform-origin:center;animation:pop .4s cubic-bezier(.2,.9,.3,1.3) both}
+#mic{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+#led{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none;transition:background .15s}
+#led.on{background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 30%,transparent)}
+#lvl{flex:1;height:8px;border-radius:4px;background:var(--panel);position:relative;overflow:hidden}
+#lvlb{position:absolute;inset:0 auto 0 0;width:0;background:var(--mute);transition:width .06s linear}
+#thr{position:absolute;top:0;bottom:0;width:2px;background:var(--acc)}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+#stats div{background:var(--panel);border-radius:12px;padding:8px 4px}
+#stats b{display:block;font:800 22px/1.1 Archivo,sans-serif}
+#stats span{font-size:13px;color:var(--mute)}
+#start{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:24px;z-index:5;text-align:center}
+#start[hidden]{display:none}
+#start div{max-width:380px;display:grid;gap:14px;justify-items:center}
+#start h2{font:800 40px/1.05 Archivo,sans-serif;margin:0}
+#start p{margin:0;color:var(--mute)}
+#go{background:var(--acc);color:#1a0d05;min-height:56px;padding:0 28px;border-radius:28px;font-size:18px}
+#err{color:var(--bad);font-weight:600}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(94vw,460px);padding:20px;max-height:90vh}
+dialog::backdrop{background:#0009}
+dialog h2{font:800 24px Archivo,sans-serif;margin:0 0 12px}
+dialog label,.f{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
+dialog label span small{display:block;color:var(--mute);font-size:13px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none}
+input[type=range]{width:46%;accent-color:var(--acc)}
+select{font:16px Inter;padding:8px;border-radius:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.chips button{width:40px;height:40px;border-radius:50%;background:var(--panel);color:var(--mute);font-family:Archivo,sans-serif}
+.chips button[aria-pressed=true]{background:var(--acc);color:#1a0d05}
+.dbtn{display:flex;gap:8px;margin-top:16px}
+.dbtn button{flex:1;min-height:48px;border-radius:12px;background:var(--panel)}
+.dbtn button.main{background:var(--ink);color:var(--bg)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(prefers-reduced-motion:reduce){.pop,.shake,.dot,#tries i,.rip{animation:none}#stage.playing{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Cari <span>Nada</span></h1><p>Dengar, cari di fretboard, petik.</p></div>
+  <button class="icon" id="gear" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+
+<div class="seg" role="group" aria-label="Mode">
+  <button id="mDir" aria-pressed="true">Arah ▲▼</button>
+  <button id="mTf" aria-pressed="false">Benar / Salah</button>
+</div>
+
+<button id="stage" aria-label="Putar nada lagi">
+  <div id="fb"><div id="sym"></div><div id="big">Siap</div><div id="small">Ketuk untuk dengar nada</div></div>
+</button>
+
+<div id="tries" aria-live="polite"></div>
+
+<div class="row">
+  <button id="replay">Dengar lagi</button>
+  <button id="give">Menyerah</button>
+  <button id="next" class="main">Nada baru</button>
+</div>
+
+<div id="board">
+  <svg id="fret" viewBox="0 0 640 170" role="img" aria-label="Fretboard"></svg>
+  <div id="ans"><span id="ansL">Posisi muncul setelah kamu benar</span><b id="ansN"></b></div>
+</div>
+
+<div id="mic"><div id="led"></div><span id="micT">Mic belum aktif</span><div id="lvl"><div id="lvlb"></div><div id="thr"></div></div></div>
+
+<div id="stats">
+  <div><b id="sS">0</b><span>Benar</span></div>
+  <div><b id="sK">0</b><span>Beruntun</span></div>
+  <div><b id="sB">0</b><span>Terbaik</span></div>
+  <div><b id="sA">–</b><span>Rata² coba</span></div>
+</div>
+</main>
+
+<div id="start"><div>
+  <h2>Cari <span style="color:var(--acc)">Nada</span></h2>
+  <p>Aplikasi memutar satu nada. Cari nada itu di gitarmu lalu petik — mic akan menilai.</p>
+  <p>Pakai di tempat yang cukup tenang. Kalau suara nada terlalu pelan di iPhone, pakai earphone.</p>
+  <button id="go">Mulai &amp; izinkan mic</button>
+  <p id="err" role="alert"></p>
+</div></div>
+
+<dialog id="set">
+  <h2>Pengaturan</h2>
+  <div class="f"><span>Senar yang dipakai</span><div class="chips" id="chips"></div></div>
+  <label><span>Fret maksimum</span><select id="maxFret"><option value="0">0 (senar lepas)</option><option value="3">3</option><option value="5">5</option><option value="7">7</option><option value="9">9</option><option value="12">12</option></select></label>
+  <label><span>Hanya nada natural<small>Tanpa kres (#)</small></span><input type="checkbox" id="natural"></label>
+  <label><span>Oktaf harus tepat<small>Matikan agar A rendah = A tinggi</small></span><input type="checkbox" id="octave"></label>
+  <label><span>Tampilkan jarak<small>Mode Arah: berapa fret lagi</small></span><input type="checkbox" id="showDist"></label>
+  <label><span>Kepekaan mic<small>Naikkan jika petikan tak terdengar</small></span><input type="range" id="sens" min="0" max="100"></label>
+  <label><span>Volume nada</span><input type="range" id="vol" min="10" max="100"></label>
+  <div class="dbtn"><button id="reset">Hapus statistik</button><button id="close" class="main">Selesai</button></div>
+  <p class="note">Nada referensi memakai A4 = 440 Hz. Pastikan gitar sudah di-stem.</p>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NAMES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const OPEN=[64,59,55,50,45,40];           // senar 1 (e tinggi) .. senar 6 (E rendah)
+const SN=['e','B','G','D','A','E'];
+const nm=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
+const DEF={mode:'dir',strings:[1,1,1,1,1,1],maxFret:5,natural:false,octave:true,showDist:true,sens:55,vol:80};
+const load=(k,d)=>{try{return {...d,...JSON.parse(localStorage.getItem(k)||'{}')}}catch(e){return {...d}}};
+let cfg=load('cn-cfg',DEF), st=load('cn-stats',{solved:0,streak:0,best:0,tries:0});
+const save=()=>{try{localStorage.setItem('cn-cfg',JSON.stringify(cfg));localStorage.setItem('cn-stats',JSON.stringify(st))}catch(e){}};
+const thr=()=>0.05*Math.pow(10,-cfg.sens/100*1.6);   // ambang RMS: 0.05 .. 0.0013
+
+let ctx,an,buf,running=false,wake=null;
+let target=null,prev=null,attempts=0,solved=false,revealed=false,lastNote=null,guardUntil=0,nextT=0;
+
+/* ---------- Nada referensi (sintesis petikan) ---------- */
+const cache={};
+function toneBuf(m){
+  if(cache[m])return cache[m];
+  const f=440*2**((m-69)/12),sr=ctx.sampleRate,dur=1.7,n=Math.floor(sr*dur);
+  const b=ctx.createBuffer(1,n,sr),d=b.getChannelData(0);
+  for(let k=1;k<=14;k++){
+    const fk=f*k;if(fk>sr/2.5)break;
+    const a=Math.abs(Math.sin(Math.PI*k*0.21))/k,dec=1.1+k*0.8+f/400,w=2*Math.PI*fk/sr,e=Math.exp(-dec/sr);
+    let g=a;for(let i=0;i<n;i++){d[i]+=g*Math.sin(w*i);g*=e}
+  }
+  let mx=1e-9;
+  for(let i=0;i<n;i++){const t=i/sr;d[i]*=Math.min(1,t/0.004)*(t>dur-0.3?(dur-t)/0.3:1);mx=Math.max(mx,Math.abs(d[i]))}
+  for(let i=0;i<n;i++)d[i]/=mx;
+  return cache[m]=b;
+}
+function play(){
+  if(!ctx||target==null)return;
+  ctx.resume&&ctx.resume();
+  const b=toneBuf(target),s=ctx.createBufferSource(),g=ctx.createGain();
+  g.gain.value=cfg.vol/100;s.buffer=b;s.connect(g).connect(ctx.destination);s.start();
+  guardUntil=performance.now()+b.duration*1000+250;
+  lastNote=null;collecting=false;
+  $('stage').classList.add('playing');
+  setTimeout(()=>$('stage').classList.remove('playing'),b.duration*1000);
+}
+
+/* ---------- Ronde ---------- */
+function pool(){
+  const s=new Set();
+  OPEN.forEach((o,i)=>{if(!cfg.strings[i])return;for(let f=0;f<=cfg.maxFret;f++){const m=o+f;if(cfg.natural&&NAMES[m%12].includes('#'))continue;s.add(m)}});
+  return s.size?[...s]:[40,45,50,55,59,64];
+}
+function newRound(){
+  clearTimeout(nextT);
+  const p=pool();let t;
+  do{t=p[Math.floor(Math.random()*p.length)]}while(p.length>1&&t===prev);
+  const last=(solved||revealed)?target:null;
+  prev=target=t;attempts=0;solved=false;revealed=false;lastNote=null;
+  $('tries').innerHTML='<span>Petik nadanya di gitar…</span>';
+  $('stage').classList.remove('ok','bad');
+  setFb('','Dengarkan','Lalu cari di gitar');
+  drawBoard(last,true);
+  play();
+}
+function setFb(svg,big,small,anim){
+  const fb=$('fb');
+  $('sym').innerHTML=svg;$('big').textContent=big;$('small').textContent=small;
+  if(anim){fb.classList.remove('pop','shake');void fb.offsetWidth;anim.split(' ').forEach(c=>fb.classList.add(c))}
+}
+function ripple(c){const r=document.createElement('span');r.className='rip '+c;$('stage').appendChild(r);r.addEventListener('animationend',()=>r.remove())}
+function stageFlash(c){const s=$('stage');s.classList.remove('flash','flashg');void s.offsetWidth;s.classList.add(c)}
+const ICON={
+  up:'<svg viewBox="0 0 24 24" fill="var(--acc)"><path d="M12 3l9 11h-6v7H9v-7H3z"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="var(--acc)"><path d="M12 21l9-11h-6V3H9v7H3z"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="var(--bad)" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="var(--acc)"><path d="M7 4l13 8-13 8z"/></svg>'
+};
+
+function commit(m){
+  lastNote=m;
+  if(solved||revealed||target==null)return;
+  const n=Math.round(m);let d=n-target;
+  if(!cfg.octave){d=((d%12)+12)%12;if(d>6)d-=12}
+  attempts++;
+  const dots=$('tries');if(attempts===1)dots.innerHTML='';
+  const dot=document.createElement('i');
+  if(d===0){
+    solved=true;st.solved++;st.streak++;st.best=Math.max(st.best,st.streak);st.tries+=attempts;save();
+    dot.className='g';dot.textContent='✓';
+    $('stage').classList.remove('bad');$('stage').classList.add('ok');
+    setFb(ICON.ok,'Benar! '+nm(target),(attempts===1?'Langsung kena':'Ketemu di percobaan ke-'+attempts)+' · lanjut…','pop');
+    stageFlash('flashg');ripple('g');buzz([40,60,40]);
+    drawBoard(target);renderStats();
+    nextT=setTimeout(newRound,1200);
+  }else{
+    $('stage').classList.add('bad');
+    if(cfg.mode==='dir'){
+      const up=d<0,k=Math.abs(d);
+      dot.className=up?'u':'n';dot.textContent=up?'▲':'▼';
+      setFb(up?ICON.up:ICON.down,up?'Naikkan':'Turunkan',
+        (up?'Masih terlalu rendah':'Masih terlalu tinggi')+(cfg.showDist?` · ${k} fret`:'')+` · coba ke-${attempts}`,'pop');
+      ripple('d');buzz(30);
+    }else{
+      dot.textContent=attempts;
+      setFb(ICON.x,'Salah',attempts>1?`Masih salah · coba ke-${attempts}`:'Coba nada lain','pop shake');
+      stageFlash('flash');ripple('');buzz(attempts>1?[50,40,50]:70);
+    }
+  }
+  dots.appendChild(dot);
+}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+function giveUp(){
+  if(target==null||solved||revealed)return;
+  revealed=true;st.streak=0;save();renderStats();
+  $('stage').classList.remove('bad');
+  setFb(ICON.play,nm(target),'Ini jawabannya — dengarkan lagi','pop');
+  drawBoard(target);play();
+}
+
+/* ---------- Fretboard ---------- */
+function drawBoard(m,old){
+  const W=640,x0=54,fw=(W-x0-10)/12,y=i=>18+i*22,mid=(f)=>f===0?x0-18:x0+(f-.5)*fw;
+  let s=`<rect x="${x0}" y="8" width="${W-x0-10}" height="130" rx="3" fill="#3b2418"/>`;
+  if(cfg.maxFret<12)s+=`<rect x="${x0+cfg.maxFret*fw}" y="8" width="${(12-cfg.maxFret)*fw}" height="130" fill="#000" opacity=".35"/>`;
+  [3,5,7,9].forEach(f=>s+=`<circle cx="${mid(f)}" cy="73" r="6" fill="#e9dcc6" opacity=".55"/>`);
+  s+=`<circle cx="${mid(12)}" cy="40" r="6" fill="#e9dcc6" opacity=".55"/><circle cx="${mid(12)}" cy="106" r="6" fill="#e9dcc6" opacity=".55"/>`;
+  s+=`<rect x="${x0-4}" y="8" width="7" height="130" fill="#efe6d6"/>`;
+  for(let f=1;f<=12;f++)s+=`<line x1="${x0+f*fw}" y1="8" x2="${x0+f*fw}" y2="138" stroke="#b9b3aa" stroke-width="3"/>`;
+  for(let i=0;i<6;i++){
+    const on=cfg.strings[i];
+    s+=`<line x1="${x0-30}" y1="${y(i)}" x2="${W-10}" y2="${y(i)}" stroke="#d8c7a8" stroke-width="${1+i*.55}" opacity="${on?1:.35}"/>`;
+    s+=`<text x="4" y="${y(i)+7}" font-size="21" font-weight="700" fill="currentColor" opacity="${on?.9:.35}" font-family="Archivo,sans-serif">${SN[i]}</text>`;
+  }
+  [0,3,5,7,9,12].forEach(f=>s+=`<text x="${mid(f)}" y="164" font-size="20" text-anchor="middle" fill="currentColor" opacity=".6">${f}</text>`);
+  if(m!=null){
+    let k=0;
+    OPEN.forEach((o,i)=>{
+      for(let f=0;f<=12;f++){
+        const n=o+f,hit=cfg.octave?n===m:(n-m)%12===0;
+        if(!hit)continue;
+        const exact=n===m;
+        s+=`<g class="dot" opacity="${old?.6:1}" style="animation-delay:${old?0:k++*60}ms"><circle cx="${mid(f)}" cy="${y(i)}" r="12" fill="${exact?'#ff6a13':'#e9dcc6'}"/><text x="${mid(f)}" y="${y(i)+5}" font-size="14" font-weight="700" text-anchor="middle" fill="#1a0d05">${NAMES[n%12]}</text></g>`;
+      }
+    });
+    const pos=[];OPEN.forEach((o,i)=>{const f=m-o;if(f>=0&&f<=12)pos.push(`senar ${i+1} fret ${f}`)});
+    $('ansL').textContent=(old?'Sebelumnya: ':'')+(pos.join(' · ')||'Di luar 12 fret');
+    $('ansN').textContent=old?'?':nm(m);
+  }else{$('ansL').textContent='Posisi muncul setelah kamu benar';$('ansN').textContent='?'}
+  $('fret').innerHTML=s;
+}
+
+function renderStats(){
+  $('sS').textContent=st.solved;$('sK').textContent=st.streak;$('sB').textContent=st.best;
+  $('sA').textContent=st.solved?(st.tries/st.solved).toFixed(1):'–';
+}
+
+/* ---------- Deteksi pitch (YIN) ---------- */
+const dA=new Float32Array(1100);
+function yin(x,sr){
+  const W=1024,maxT=Math.min(W-2,Math.floor(sr/70)),minT=Math.floor(sr/1400);
+  let run=0;dA[0]=1;
+  for(let t=1;t<=maxT;t++){let s=0;for(let i=0;i<W;i++){const v=x[i]-x[i+t];s+=v*v}run+=s;dA[t]=run?s*t/run:1}
+  let t=minT;
+  for(;t<=maxT;t++)if(dA[t]<0.18){while(t+1<=maxT&&dA[t+1]<dA[t])t++;break}
+  if(t>maxT||t<2)return null;
+  const a=dA[t-1],b=dA[t],c=t+1<=maxT?dA[t+1]:b,den=a+c-2*b,sh=den?(a-c)/(2*den):0;
+  return {f:sr/(t+sh),c:1-b};
+}
+const med=a=>{const s=[...a].sort((p,q)=>p-q);return s[s.length>>1]};
+const spread=a=>Math.max(...a)-Math.min(...a);
+
+let env=0,lastOn=0,collecting=false,cStart=0,cand=[],recent=[],lastA=0,ledT=0;
+function loop(){
+  if(!running)return;
+  requestAnimationFrame(loop);
+  const now=performance.now();
+  if(now-lastA<25)return;lastA=now;
+  an.getFloatTimeDomainData(buf);
+  let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);
+  $('lvlb').style.width=lvl(r)+'%';
+  const T=thr();
+  if(now<guardUntil||target==null){env=r;collecting=false;recent=[];return}
+  const onset=r>T&&r>env*1.7&&now-lastOn>200;
+  env=env*0.85+r*0.15;
+  let p=null;
+  if(r>T*0.5){const y=yin(buf,ctx.sampleRate);if(y&&y.c>0.8&&y.f>70&&y.f<1400)p=69+12*Math.log2(y.f/440)}
+  if(onset){lastOn=now;collecting=true;cStart=now;cand=[];led()}
+  if(p!=null){recent.push(p);if(recent.length>6)recent.shift()}else if(r<T*0.5)recent=[];
+  if(collecting){
+    if(p!=null)cand.push(p);
+    const l=cand.slice(-4);
+    if(l.length===4&&spread(l)<0.4){collecting=false;commit(med(l))}
+    else if(now-cStart>450){collecting=false;if(cand.length>=2)commit(med(cand))}
+  }else if(lastNote!=null&&recent.length>=6&&spread(recent)<0.35){
+    const m=med(recent);if(Math.abs(m-lastNote)>0.7){led();commit(m)}   // ganti nada tanpa petikan keras (hammer-on/slide)
+  }
+}
+const lvl=r=>Math.max(0,Math.min(100,(20*Math.log10(r+1e-9)+66)/60*100));
+function led(){$('led').classList.add('on');$('micT').textContent='Terdengar petikan';clearTimeout(ledT);ledT=setTimeout(()=>{$('led').classList.remove('on');$('micT').textContent='Mendengarkan'},400)}
+
+/* ---------- Mulai ---------- */
+async function start(){
+  $('err').textContent='';
+  if(!window.isSecureContext){$('err').textContent='Mikrofon hanya bisa dipakai lewat HTTPS (atau localhost). Buka halaman ini dari alamat https://.';return}
+  if(!navigator.mediaDevices?.getUserMedia){$('err').textContent='Browser ini tidak mendukung akses mikrofon.';return}
+  try{
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    an=ctx.createAnalyser();an.fftSize=2048;ctx.createMediaStreamSource(s).connect(an);
+    buf=new Float32Array(an.fftSize);
+    await ctx.resume();
+  }catch(e){$('err').textContent='Mic tidak bisa dibuka: '+(e.name==='NotAllowedError'?'izin ditolak. Izinkan mikrofon di pengaturan browser.':e.message);return}
+  running=true;$('start').hidden=true;$('micT').textContent='Mendengarkan';
+  keepAwake();loop();newRound();
+}
+async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&running){ctx.resume();keepAwake()}});
+
+/* ---------- UI ---------- */
+function setMode(m){cfg.mode=m;save();$('mDir').setAttribute('aria-pressed',m==='dir');$('mTf').setAttribute('aria-pressed',m==='tf')}
+function syncThr(){$('thr').style.left=lvl(thr())+'%'}
+function chips(){
+  $('chips').innerHTML=SN.map((n,i)=>`<button type="button" data-i="${i}" aria-pressed="${!!cfg.strings[i]}" aria-label="Senar ${i+1}">${n}</button>`).join('');
+}
+function openSet(){
+  chips();
+  $('maxFret').value=cfg.maxFret;
+  ['natural','octave','showDist'].forEach(k=>$(k).checked=cfg[k]);
+  $('sens').value=cfg.sens;$('vol').value=cfg.vol;
+  $('set').showModal();
+}
+let poolDirty=false;
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;cfg.strings[i]=cfg.strings[i]?0:1;if(!cfg.strings.some(Boolean))cfg.strings[i]=1;poolDirty=true;save();chips()});
+$('maxFret').addEventListener('change',e=>{cfg.maxFret=+e.target.value;poolDirty=true;save()});
+['natural','octave','showDist'].forEach(k=>$(k).addEventListener('change',e=>{cfg[k]=e.target.checked;if(k!=='showDist')poolDirty=true;save()}));
+$('sens').addEventListener('input',e=>{cfg.sens=+e.target.value;save();syncThr()});
+$('vol').addEventListener('input',e=>{cfg.vol=+e.target.value;save()});
+$('reset').addEventListener('click',()=>{st={solved:0,streak:0,best:0,tries:0};save();renderStats()});
+$('close').addEventListener('click',()=>$('set').close());
+$('set').addEventListener('close',()=>{if(poolDirty&&running){poolDirty=false;newRound()}else drawBoard(solved||revealed?target:null)});
+$('gear').addEventListener('click',openSet);
+$('mDir').addEventListener('click',()=>setMode('dir'));
+$('mTf').addEventListener('click',()=>setMode('tf'));
+$('stage').addEventListener('click',()=>target==null?newRound():play());
+$('replay').addEventListener('click',play);
+$('give').addEventListener('click',giveUp);
+$('next').addEventListener('click',newRound);
+$('go').addEventListener('click',start);
+
+setMode(cfg.mode);syncThr();renderStats();drawBoard(null);
+window.__cn={get target(){return target},set target(v){target=prev=v;drawBoard(null)},commit,yin};
+}
+</script>
+</body>
+</html>
