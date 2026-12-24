@@ -2,14 +2,19 @@
 
 Proyek pribadi untuk melatih telinga dan hafalan fretboard gitar.
 
-Web ini memutar satu nada, lalu aku mencari nada itu di gitar dan memetiknya. Mikrofon HP mendengarkan petikanku dan menilai apakah nadanya benar.
+Web ini memutar satu nada atau melodi pendek, lalu aku menirukannya di gitar. Mikrofon HP mendengarkan petikanku dan menilai apakah nadanya benar.
 
-## Mode
+## Latihan
+
+- **Satu nada** – cari satu nada lalu petik.
+- **Melodi** – tirukan melodi acak, nada demi nada. Nada yang salah diulang sampai benar, baru lanjut. Ritme tidak dinilai. Panjang (3–8 nada) dan tempo bisa diatur.
+
+## Mode (berlaku untuk kedua latihan)
 
 - **Arah ▲▼** – kalau salah, diberi tahu harus naik atau turun (dan berapa fret).
 - **Benar / Salah** – hanya benar atau salah. Setiap percobaan yang salah memberi efek baru (getar, kedip, nomor percobaan), jadi jelas petikan terbaru sudah terdengar.
 
-Setelah benar, posisi nada ditunjukkan di fretboard dan nada berikutnya diputar otomatis.
+Setelah benar, posisi nada ditunjukkan di fretboard dan nada atau melodi berikutnya diputar otomatis.
 
 ## Catatan
 
